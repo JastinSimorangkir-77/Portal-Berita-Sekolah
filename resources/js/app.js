@@ -24,7 +24,7 @@ function splitSpeechChunks(text, maxLength = 200) {
         return [];
     }
 
-    const sentences = clean.match(/[^.!?。！？]+[.!?。！？]*/g) || [clean];
+    const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
     const chunks = [];
     let buffer = '';
 
@@ -67,60 +67,28 @@ function splitSpeechChunks(text, maxLength = 200) {
     return chunks;
 }
 
-const LANG_SPEECH_MAP = {
-    id: 'id-ID',
-    en: 'en-US',
-    ja: 'ja-JP',
-    ko: 'ko-KR',
-    ar: 'ar-SA',
-    'zh-CN': 'zh-CN',
-};
-
-// Komponen pemutar audio + terjemahan artikel
-Alpine.data('bm3ArticleReader', (config) => ({
+// Komponen pemutar audio berita (Web Speech API id-ID)
+Alpine.data('bm3AudioPlayer', (rawText) => ({
     supported: 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
-    articleId: config.articleId,
-    translateUrl: config.translateUrl,
-    csrfToken: config.csrfToken,
-
-    original: {
-        title: config.title,
-        excerpt: config.excerpt,
-        paragraphs: config.paragraphs,
-    },
-    currentTitle: config.title,
-    currentExcerpt: config.excerpt,
-    currentParagraphs: config.paragraphs,
-
-    lang: 'id',
     rate: 1,
-    status: 'idle', // idle | playing | paused | translating
-    errorMessage: '',
-
+    status: 'idle', // idle | playing | paused
     chunks: [],
     chunkIndex: 0,
     activeRunId: 0,
 
     get statusText() {
-        if (this.status === 'translating') return 'Menerjemahkan...';
         if (this.status === 'playing') return 'Membacakan...';
         if (this.status === 'paused') return 'Dijeda';
         return 'Siap';
     },
 
-    getVoiceForLang(bcp47) {
+    getIndonesianVoice() {
         const voices = window.speechSynthesis.getVoices();
-        const short = bcp47.split('-')[0].toLowerCase();
         return (
-            voices.find((v) => v.lang && v.lang.toLowerCase() === bcp47.toLowerCase()) ||
-            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(short)) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('id')) ||
             voices.find((v) => v.default) ||
             null
         );
-    },
-
-    buildFullSpeechText() {
-        return [this.currentTitle, this.currentExcerpt, ...this.currentParagraphs].join('. ');
     },
 
     resetAudio() {
@@ -130,13 +98,11 @@ Alpine.data('bm3ArticleReader', (config) => ({
         }
         this.chunks = [];
         this.chunkIndex = 0;
-        if (this.status !== 'translating') {
-            this.status = 'idle';
-        }
+        this.status = 'idle';
     },
 
     play() {
-        if (!this.supported || this.status === 'translating') {
+        if (!this.supported) {
             return;
         }
 
@@ -147,7 +113,7 @@ Alpine.data('bm3ArticleReader', (config) => ({
         }
 
         this.resetAudio();
-        this.chunks = splitSpeechChunks(this.buildFullSpeechText(), 200);
+        this.chunks = splitSpeechChunks(rawText, 200);
         if (this.chunks.length === 0) {
             return;
         }
@@ -168,12 +134,11 @@ Alpine.data('bm3ArticleReader', (config) => ({
             return;
         }
 
-        const speechLang = LANG_SPEECH_MAP[this.lang] || 'id-ID';
         const utterance = new SpeechSynthesisUtterance(this.chunks[this.chunkIndex]);
-        utterance.lang = speechLang;
+        utterance.lang = 'id-ID';
         utterance.rate = Number(this.rate);
 
-        const voice = this.getVoiceForLang(speechLang);
+        const voice = this.getIndonesianVoice();
         if (voice) {
             utterance.voice = voice;
         }
@@ -207,69 +172,12 @@ Alpine.data('bm3ArticleReader', (config) => ({
 
     stop() {
         this.resetAudio();
-        this.status = 'idle';
     },
 
     // Wajib berhenti total & reset ke awal saat kecepatan diubah
     changeRate(newRate) {
         this.rate = Number(newRate);
         this.resetAudio();
-        this.status = 'idle';
-    },
-
-    // Wajib berhenti total & reset ke awal saat bahasa diubah
-    async changeLanguage(newLang) {
-        this.resetAudio();
-        this.errorMessage = '';
-        this.lang = newLang;
-
-        if (newLang === 'id') {
-            this.currentTitle = this.original.title;
-            this.currentExcerpt = this.original.excerpt;
-            this.currentParagraphs = [...this.original.paragraphs];
-            this.status = 'idle';
-            return;
-        }
-
-        this.status = 'translating';
-
-        try {
-            const response = await fetch(this.translateUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                    'X-CSRF-TOKEN': this.csrfToken,
-                },
-                body: JSON.stringify({
-                    article_id: this.articleId,
-                    target: newLang,
-                }),
-            });
-
-            const data = await response.json();
-            if (!response.ok) {
-                this.errorMessage = data.message || 'Gagal menerjemahkan artikel.';
-                this.lang = 'id';
-                this.currentTitle = this.original.title;
-                this.currentExcerpt = this.original.excerpt;
-                this.currentParagraphs = [...this.original.paragraphs];
-                return;
-            }
-
-            this.currentTitle = data.title;
-            this.currentExcerpt = data.excerpt;
-            this.currentParagraphs = data.paragraphs;
-        } catch (error) {
-            this.errorMessage = 'Koneksi ke layanan terjemahan gagal. Menampilkan teks asli Bahasa Indonesia.';
-            this.lang = 'id';
-            this.currentTitle = this.original.title;
-            this.currentExcerpt = this.original.excerpt;
-            this.currentParagraphs = [...this.original.paragraphs];
-        } finally {
-            this.status = 'idle';
-            this.chunkIndex = 0;
-        }
     },
 }));
 

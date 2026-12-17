@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Route;
 // Portal Publik
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/berita', [PublicController::class, 'articles'])->name('articles.index');
-Route::post('/berita/terjemahkan', [PublicController::class, 'translateArticle'])->name('articles.translate');
 Route::get('/berita/{article:slug}', [PublicController::class, 'showArticle'])->name('articles.show');
 Route::get('/kategori/{category:slug}', [PublicController::class, 'category'])->name('categories.show');
 Route::get('/agenda', [PublicController::class, 'agendas'])->name('agendas.index');

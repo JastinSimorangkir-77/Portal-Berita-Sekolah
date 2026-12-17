@@ -1,14 +1,20 @@
 @extends('layouts.public')
 
-@section('title', ($search !== '' ? "Hasil Pencarian: {$search} — " : 'Semua Berita — ') . ($siteSettings['site_name'] ?? 'BM3 Press'))
+@section('title', ($selectedCategory ? $selectedCategory->name . ' — ' : ($search !== '' ? "Hasil Pencarian: {$search} — " : 'Semua Berita — ')) . ($siteSettings['site_name'] ?? 'BM3 Press'))
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
     <div class="border-t-2 border-neutral-900 border-b border-neutral-200 pt-5 pb-6 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <p class="text-[11px] font-bold uppercase tracking-widest text-accent">Indeks Redaksi</p>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-accent">
+                {{ $selectedCategory ? 'Rubrik Berita' : 'Indeks Redaksi' }}
+            </p>
             <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink mt-1">
-                @if ($search !== '')
+                @if ($selectedCategory && $search !== '')
+                    {{ $selectedCategory->name }}: "{{ $search }}"
+                @elseif ($selectedCategory)
+                    {{ $selectedCategory->name }}
+                @elseif ($search !== '')
                     Hasil pencarian: "{{ $search }}"
                 @else
                     Semua Berita Sekolah
@@ -16,27 +22,32 @@
             </h1>
         </div>
 
-        <form action="{{ route('articles.index') }}" method="GET" class="flex w-full sm:w-auto">
-            <label for="page-search" class="sr-only">Cari berita</label>
-            <input
-                id="page-search"
-                type="search"
-                name="q"
-                value="{{ $search }}"
-                placeholder="Cari judul atau topik..."
-                class="flex-1 sm:w-64 text-sm px-3.5 py-2 bg-paper border border-neutral-200 rounded-l-sm focus:outline-none focus:border-accent"
+        <form action="{{ route('articles.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
+            @if ($search !== '')
+                <input type="hidden" name="q" value="{{ $search }}">
+            @endif
+            <label for="filter-kategori" class="text-xs font-semibold text-muted shrink-0">Kategori:</label>
+            <select
+                id="filter-kategori"
+                name="kategori"
+                onchange="this.form.requestSubmit()"
+                class="flex-1 sm:w-56 text-sm px-3.5 py-2 bg-paper border border-neutral-200 rounded-sm text-ink font-medium focus:outline-none focus:border-accent cursor-pointer"
             >
-            <button type="submit" class="px-4 py-2 text-sm font-medium bg-accent text-white rounded-r-sm hover:bg-accent-hover cursor-pointer">
-                Cari
-            </button>
+                <option value="">Semua Kategori</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->slug }}" @selected($selectedCategory && $selectedCategory->id === $category->id)>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
         </form>
     </div>
 
     @if ($articles->isEmpty())
         <div class="bg-paper border border-neutral-200 p-10 text-center">
             <p class="font-serif text-lg text-ink">Tidak ditemukan berita yang sesuai.</p>
-            <p class="text-sm text-muted mt-1">Coba kata kunci lain atau jelajahi rubrik yang tersedia.</p>
-            @if ($search !== '')
+            <p class="text-sm text-muted mt-1">Coba pilih kategori lain atau ubah kata kunci pencarian.</p>
+            @if ($search !== '' || $selectedCategory)
                 <a href="{{ route('articles.index') }}" class="inline-block mt-4 text-sm font-semibold text-accent hover:underline">
                     Tampilkan semua berita
                 </a>

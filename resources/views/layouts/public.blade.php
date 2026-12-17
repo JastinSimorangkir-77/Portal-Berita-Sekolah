@@ -45,14 +45,20 @@
                 <span aria-hidden="true">&middot;</span>
                 <span>SMK Bina Mandiri Multimedia</span>
             </div>
-            <a href="{{ route('admin.login') }}" data-no-spa class="font-medium text-muted hover:text-accent transition-colors">
-                Redaksi
-            </a>
+            @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'editor'], true))
+                <a href="{{ route('admin.dashboard') }}" data-no-spa class="font-semibold text-accent hover:underline">
+                    &larr; Kembali ke Dashboard {{ auth()->user()->isAdmin() ? 'Admin' : 'Editor' }}
+                </a>
+            @else
+                <a href="{{ route('admin.login') }}" data-no-spa class="font-medium text-muted hover:text-accent transition-colors">
+                    Redaksi
+                </a>
+            @endif
         </div>
     </div>
 
     <!-- Navbar utama sticky -->
-    <header x-data="{ mobileOpen: false, catOpen: false }" class="sticky top-0 z-40 bg-white/95 border-b border-neutral-200">
+    <header x-data="{ mobileOpen: false }" class="sticky top-0 z-40 bg-white/95 border-b border-neutral-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex items-center justify-between h-16 gap-4">
                 <!-- Kiri: Hamburger Mobile + Logo -->
@@ -75,7 +81,7 @@
                 </div>
 
                 <!-- Tengah: Navigasi Desktop -->
-                <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-6 text-sm">
+                <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-7 text-sm">
                     <a
                         href="{{ route('home') }}"
                         data-nav-link
@@ -86,41 +92,10 @@
                     <a
                         href="{{ route('articles.index') }}"
                         data-nav-link
-                        class="py-5 border-b-2 transition-colors {{ request()->routeIs('articles.*') ? 'border-accent text-accent font-semibold' : 'border-transparent text-ink hover:text-accent' }}"
+                        class="py-5 border-b-2 transition-colors {{ request()->routeIs('articles.*') || request()->routeIs('categories.*') ? 'border-accent text-accent font-semibold' : 'border-transparent text-ink hover:text-accent' }}"
                     >
                         Berita
                     </a>
-
-                    <div class="relative" @click.away="catOpen = false">
-                        <button
-                            type="button"
-                            @click="catOpen = !catOpen"
-                            :aria-expanded="catOpen.toString()"
-                            class="py-5 border-b-2 inline-flex items-center gap-1 transition-colors cursor-pointer {{ request()->routeIs('categories.*') ? 'border-accent text-accent font-semibold' : 'border-transparent text-ink hover:text-accent' }}"
-                        >
-                            <span>Kategori</span>
-                            <svg class="w-3.5 h-3.5 transition-transform" :class="catOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-                        <div
-                            x-show="catOpen"
-                            x-cloak
-                            x-transition.opacity.duration.150ms
-                            class="absolute left-0 top-full w-56 bg-white border border-neutral-200 py-1.5 z-50"
-                        >
-                            @foreach ($navCategories as $navCategory)
-                                <a
-                                    href="{{ route('categories.show', $navCategory) }}"
-                                    @click="catOpen = false"
-                                    class="block px-4 py-2 text-sm {{ request()->is('kategori/' . $navCategory->slug) ? 'text-accent font-semibold bg-paper' : 'text-ink hover:bg-paper hover:text-accent' }}"
-                                >
-                                    {{ $navCategory->name }}
-                                </a>
-                            @endforeach
-                        </div>
-                    </div>
-
                     <a
                         href="{{ route('agendas.index') }}"
                         data-nav-link
@@ -130,7 +105,7 @@
                     </a>
                 </nav>
 
-                <!-- Kanan: Search Bar Sejajar (Desktop) + Tombol Login Redaksi Menonjol -->
+                <!-- Kanan: Search Bar Sejajar (Desktop) + Tombol Login / Kembali ke Dashboard -->
                 <div class="flex items-center gap-3 shrink-0">
                     <form action="{{ route('articles.index') }}" method="GET" class="hidden lg:flex items-center">
                         <label for="nav-search" class="sr-only">Cari berita</label>
@@ -140,7 +115,7 @@
                             name="q"
                             value="{{ request('q') }}"
                             placeholder="Cari berita..."
-                            class="w-44 xl:w-52 text-xs px-3 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
+                            class="w-44 xl:w-56 text-xs px-3 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
                         >
                         <button
                             type="submit"
@@ -153,13 +128,23 @@
                         </button>
                     </form>
 
-                    <a
-                        href="{{ route('admin.login') }}"
-                        data-no-spa
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-ink text-white rounded-sm hover:bg-accent transition-colors"
-                    >
-                        <span>Login Redaksi</span>
-                    </a>
+                    @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'editor'], true))
+                        <a
+                            href="{{ route('admin.dashboard') }}"
+                            data-no-spa
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-accent text-white rounded-sm hover:bg-accent-hover transition-colors"
+                        >
+                            <span>Kembali ke Dashboard</span>
+                        </a>
+                    @else
+                        <a
+                            href="{{ route('admin.login') }}"
+                            data-no-spa
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-ink text-white rounded-sm hover:bg-accent transition-colors"
+                        >
+                            <span>Login Redaksi</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
@@ -183,16 +168,8 @@
                 </form>
 
                 <a href="{{ route('home') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('home') ? 'text-accent' : 'text-ink' }}">Beranda</a>
-                <a href="{{ route('articles.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('articles.*') ? 'text-accent' : 'text-ink' }}">Berita</a>
+                <a href="{{ route('articles.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('articles.*') || request()->routeIs('categories.*') ? 'text-accent' : 'text-ink' }}">Berita</a>
                 <a href="{{ route('agendas.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('agendas.*') ? 'text-accent' : 'text-ink' }}">Agenda</a>
-                <div class="pt-2 mt-2 border-t border-neutral-200">
-                    <p class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Rubrik Berita</p>
-                    @foreach ($navCategories as $navCategory)
-                        <a href="{{ route('categories.show', $navCategory) }}" @click="mobileOpen = false" class="block px-2 py-1.5 text-muted hover:text-accent">
-                            {{ $navCategory->name }}
-                        </a>
-                    @endforeach
-                </div>
             </div>
         </div>
     </header>
