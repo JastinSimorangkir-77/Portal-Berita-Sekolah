@@ -40,20 +40,8 @@
     <!-- Baris atas tipis -->
     <div class="hidden sm:block border-b border-neutral-200 bg-paper">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between text-xs text-muted">
-            <div class="flex items-center gap-2">
-                <span class="font-medium text-ink">{{ now()->translatedFormat('l, d F Y') }}</span>
-                <span aria-hidden="true">&middot;</span>
-                <span>SMK Bina Mandiri Multimedia</span>
-            </div>
-            @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'editor'], true))
-                <a href="{{ route('admin.dashboard') }}" data-no-spa class="font-semibold text-accent hover:underline">
-                    &larr; Kembali ke Dashboard {{ auth()->user()->isAdmin() ? 'Admin' : 'Editor' }}
-                </a>
-            @else
-                <a href="{{ route('admin.login') }}" data-no-spa class="font-medium text-muted hover:text-accent transition-colors">
-                    Redaksi
-                </a>
-            @endif
+            <span class="font-medium text-ink">{{ now()->translatedFormat('l, d F Y') }}</span>
+            <span>SMK Bina Mandiri Multimedia</span>
         </div>
     </div>
 
@@ -80,7 +68,7 @@
                     </a>
                 </div>
 
-                <!-- Tengah: Navigasi Desktop -->
+                <!-- Tengah: Navigasi Desktop (5 Menu Utama) -->
                 <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-7 text-sm">
                     <a
                         href="{{ route('home') }}"
@@ -92,6 +80,7 @@
                     <a
                         href="{{ route('articles.index') }}"
                         data-nav-link
+                        data-nav-section="/berita,/kategori"
                         class="py-5 border-b-2 transition-colors {{ request()->routeIs('articles.*') || request()->routeIs('categories.*') ? 'border-accent text-accent font-semibold' : 'border-transparent text-ink hover:text-accent' }}"
                     >
                         Berita
@@ -103,73 +92,53 @@
                     >
                         Agenda
                     </a>
+                    <a
+                        href="{{ route('gallery.index') }}"
+                        data-nav-link
+                        class="py-5 border-b-2 transition-colors {{ request()->routeIs('gallery.*') ? 'border-accent text-accent font-semibold' : 'border-transparent text-ink hover:text-accent' }}"
+                    >
+                        Galeri
+                    </a>
+                    <a
+                        href="{{ route('about') }}"
+                        data-nav-link
+                        class="py-5 border-b-2 transition-colors {{ request()->routeIs('about') ? 'border-accent text-accent font-semibold' : 'border-transparent text-ink hover:text-accent' }}"
+                    >
+                        Tentang Kami
+                    </a>
                 </nav>
 
-                <!-- Kanan: Search Bar Sejajar (Desktop) + Tombol Login / Kembali ke Dashboard -->
-                <div class="flex items-center gap-3 shrink-0">
-                    <form action="{{ route('articles.index') }}" method="GET" class="hidden lg:flex items-center">
-                        <label for="nav-search" class="sr-only">Cari berita</label>
-                        <input
-                            id="nav-search"
-                            type="search"
-                            name="q"
-                            value="{{ request('q') }}"
-                            placeholder="Cari berita..."
-                            class="w-44 xl:w-56 text-xs px-3 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
-                        >
-                        <button
-                            type="submit"
-                            aria-label="Cari berita"
-                            class="px-2.5 py-2 bg-paper border border-neutral-200 rounded-r-sm text-muted hover:text-accent cursor-pointer"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-                            </svg>
-                        </button>
-                    </form>
-
-                    @if (auth()->check() && in_array(auth()->user()->role, ['admin', 'editor'], true))
-                        <a
-                            href="{{ route('admin.dashboard') }}"
-                            data-no-spa
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-accent text-white rounded-sm hover:bg-accent-hover transition-colors"
-                        >
-                            <span>Kembali ke Dashboard</span>
-                        </a>
+                <!-- Kanan: Tombol Akses Redaksi -->
+                <div class="flex items-center shrink-0">
+                    @auth
+                        @if (in_array(auth()->user()->role, ['admin', 'editor'], true))
+                            <a
+                                href="{{ route('admin.dashboard') }}"
+                                data-no-spa
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-accent text-white rounded-sm hover:bg-accent-hover transition-colors"
+                            >
+                                <span>Kembali ke Dashboard</span>
+                            </a>
+                        @endif
                     @else
                         <a
                             href="{{ route('admin.login') }}"
                             data-no-spa
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-ink text-white rounded-sm hover:bg-accent transition-colors"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-ink text-white rounded-sm hover:bg-accent transition-colors"
                         >
-                            <span>Login Redaksi</span>
+                            <span>Masuk</span>
                         </a>
-                    @endif
+                    @endauth
                 </div>
             </div>
 
             <!-- Drawer Menu Mobile -->
-            <div x-show="mobileOpen" x-cloak @click.away="mobileOpen = false" class="lg:hidden border-t border-neutral-200 py-3 space-y-2 text-sm">
-                <form action="{{ route('articles.index') }}" method="GET" @submit="mobileOpen = false" class="flex pb-2">
-                    <label for="mobile-nav-search" class="sr-only">Cari berita</label>
-                    <input
-                        id="mobile-nav-search"
-                        type="search"
-                        name="q"
-                        value="{{ request('q') }}"
-                        placeholder="Cari judul atau topik..."
-                        class="flex-1 text-sm px-3 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
-                    >
-                    <button type="submit" aria-label="Cari berita" class="px-3.5 py-2 bg-accent text-white rounded-r-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-                        </svg>
-                    </button>
-                </form>
-
+            <div x-show="mobileOpen" x-cloak @click.away="mobileOpen = false" class="lg:hidden border-t border-neutral-200 py-3 space-y-1 text-sm">
                 <a href="{{ route('home') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('home') ? 'text-accent' : 'text-ink' }}">Beranda</a>
                 <a href="{{ route('articles.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('articles.*') || request()->routeIs('categories.*') ? 'text-accent' : 'text-ink' }}">Berita</a>
                 <a href="{{ route('agendas.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('agendas.*') ? 'text-accent' : 'text-ink' }}">Agenda</a>
+                <a href="{{ route('gallery.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('gallery.*') ? 'text-accent' : 'text-ink' }}">Galeri</a>
+                <a href="{{ route('about') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('about') ? 'text-accent' : 'text-ink' }}">Tentang Kami</a>
             </div>
         </div>
     </header>
@@ -249,7 +218,8 @@
                     <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a></li>
                     <li><a href="{{ route('articles.index') }}" class="hover:text-white transition-colors">Berita</a></li>
                     <li><a href="{{ route('agendas.index') }}" class="hover:text-white transition-colors">Agenda</a></li>
-                    <li><a href="{{ route('admin.login') }}" data-no-spa class="hover:text-white transition-colors">Redaksi</a></li>
+                    <li><a href="{{ route('gallery.index') }}" class="hover:text-white transition-colors">Galeri</a></li>
+                    <li><a href="{{ route('about') }}" class="hover:text-white transition-colors">Tentang Kami</a></li>
                 </ul>
             </div>
 

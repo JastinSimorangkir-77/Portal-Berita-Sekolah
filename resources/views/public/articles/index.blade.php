@@ -22,24 +22,40 @@
             </h1>
         </div>
 
-        <form action="{{ route('articles.index') }}" method="GET" class="flex items-center gap-2 w-full sm:w-auto">
-            @if ($search !== '')
-                <input type="hidden" name="q" value="{{ $search }}">
-            @endif
-            <label for="filter-kategori" class="text-xs font-semibold text-muted shrink-0">Kategori:</label>
-            <select
-                id="filter-kategori"
-                name="kategori"
-                onchange="this.form.requestSubmit()"
-                class="flex-1 sm:w-56 text-sm px-3.5 py-2 bg-paper border border-neutral-200 rounded-sm text-ink font-medium focus:outline-none focus:border-accent cursor-pointer"
-            >
-                <option value="">Semua Kategori</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->slug }}" @selected($selectedCategory && $selectedCategory->id === $category->id)>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
+        <form action="{{ route('articles.index') }}" method="GET" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+            <div class="flex items-center">
+                <label for="articles-search" class="sr-only">Cari berita</label>
+                <input
+                    id="articles-search"
+                    type="search"
+                    name="q"
+                    value="{{ $search }}"
+                    placeholder="Cari judul atau topik..."
+                    class="flex-1 sm:w-56 text-sm px-3.5 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
+                >
+                <button type="submit" aria-label="Cari berita" class="px-3.5 py-2 bg-accent text-white rounded-r-sm hover:bg-accent-hover cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <label for="filter-kategori" class="text-xs font-semibold text-muted shrink-0">Kategori:</label>
+                <select
+                    id="filter-kategori"
+                    name="kategori"
+                    onchange="this.form.requestSubmit()"
+                    class="flex-1 sm:w-48 text-sm px-3 py-2 bg-paper border border-neutral-200 rounded-sm text-ink font-medium focus:outline-none focus:border-accent cursor-pointer"
+                >
+                    <option value="">Semua Kategori</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->slug }}" @selected($selectedCategory && $selectedCategory->id === $category->id)>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
         </form>
     </div>
 

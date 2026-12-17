@@ -17,6 +17,8 @@ Route::get('/berita', [PublicController::class, 'articles'])->name('articles.ind
 Route::get('/berita/{article:slug}', [PublicController::class, 'showArticle'])->name('articles.show');
 Route::get('/kategori/{category:slug}', [PublicController::class, 'category'])->name('categories.show');
 Route::get('/agenda', [PublicController::class, 'agendas'])->name('agendas.index');
+Route::get('/galeri', [PublicController::class, 'gallery'])->name('gallery.index');
+Route::get('/tentang', [PublicController::class, 'about'])->name('about');
 
 // SEO
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');

@@ -129,4 +129,39 @@ class PublicController extends Controller
 
         return view('public.agendas.index', compact('upcomingAgendas', 'completedAgendas'));
     }
+
+    public function gallery(Request $request): View
+    {
+        $categorySlug = trim((string) $request->query('kategori', ''));
+        $selectedCategory = $categorySlug !== ''
+            ? Category::where('slug', $categorySlug)->first()
+            : null;
+
+        $photos = Article::with('category')
+            ->published()
+            ->whereNotNull('cover_image')
+            ->where('cover_image', '!=', '')
+            ->when($selectedCategory, fn ($query) => $query->where('category_id', $selectedCategory->id))
+            ->latest('published_at')
+            ->paginate(12)
+            ->withQueryString();
+
+        $categories = Category::orderBy('name')->get();
+
+        return view('public.gallery.index', compact('photos', 'categories', 'selectedCategory'));
+    }
+
+    public function about(): View
+    {
+        $categories = Category::withCount(['articles' => fn ($q) => $q->published()])
+            ->orderBy('name')
+            ->get();
+
+        $team = User::orderByRaw("CASE WHEN role = 'admin' THEN 0 ELSE 1 END")
+            ->orderByDesc('is_featured_editor')
+            ->orderBy('name')
+            ->get();
+
+        return view('public.about', compact('categories', 'team'));
+    }
 }

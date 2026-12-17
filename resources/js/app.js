@@ -91,6 +91,10 @@ Alpine.data('bm3AudioPlayer', (rawText) => ({
         );
     },
 
+    destroy() {
+        this.resetAudio();
+    },
+
     resetAudio() {
         this.activeRunId++;
         if (this.supported) {
@@ -276,8 +280,15 @@ Alpine.start();
         const path = new URL(targetUrl, window.location.origin).pathname;
         document.querySelectorAll('header nav a[data-nav-link]').forEach((link) => {
             const linkPath = new URL(link.href, window.location.origin).pathname;
+            const sections = (link.dataset.navSection || '')
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
+
             const isExactHome = linkPath === '/' && path === '/';
-            const isSection = linkPath !== '/' && path.startsWith(linkPath);
+            const isSection = linkPath !== '/' && (
+                path.startsWith(linkPath) || sections.some((prefix) => path.startsWith(prefix))
+            );
             const isActive = isExactHome || isSection;
 
             link.classList.toggle('border-accent', isActive);

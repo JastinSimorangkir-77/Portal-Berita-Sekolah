@@ -8,7 +8,6 @@ use App\Models\ArticleDailyView;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class Bm3PressTest extends TestCase
@@ -21,22 +20,48 @@ class Bm3PressTest extends TestCase
         $this->seed();
     }
 
-    public function test_public_pages_render_correctly(): void
+    public function test_public_pages_render_and_follow_search_bar_rules(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee('BM3 Press')
-            ->assertSee('Login Redaksi')
-            ->assertSee('Cari berita...');
-        $this->get('/berita')->assertOk()->assertSee('Semua Berita Sekolah');
+            ->assertSee('Masuk')
+            ->assertDontSee('Kembali ke Dashboard')
+            ->assertDontSee('id="articles-search"', false);
+
+        $this->get('/agenda')
+            ->assertOk()
+            ->assertSee('Mendatang')
+            ->assertSee('Terlaksana')
+            ->assertDontSee('id="articles-search"', false);
+
+        $this->get('/galeri')
+            ->assertOk()
+            ->assertSee('Galeri')
+            ->assertDontSee('id="articles-search"', false);
+
+        $this->get('/tentang')
+            ->assertOk()
+            ->assertSee('Tim Redaksi')
+            ->assertSee('Rubrik Liputan')
+            ->assertDontSee('id="articles-search"', false);
+
+        $this->get('/berita')
+            ->assertOk()
+            ->assertSee('Semua Berita Sekolah')
+            ->assertSee('id="articles-search"', false)
+            ->assertSee('id="filter-kategori"', false);
+
         $this->get('/berita?q=LKS')->assertOk()->assertSee('Juara 1 LKS');
-        $this->get('/agenda')->assertOk()->assertSee('Mendatang')->assertSee('Terlaksana');
 
         $category = Category::where('slug', 'prestasi')->firstOrFail();
-        $this->get('/kategori/'.$category->slug)->assertOk()->assertSee($category->name);
+        $this->get('/kategori/'.$category->slug)
+            ->assertOk()
+            ->assertSee($category->name)
+            ->assertSee('id="category-search"', false);
     }
 
-    public function test_article_detail_increments_views_once_per_session_and_has_json_ld(): void
+    public function test_article_detail_increments_views_once_per_session_and_has_tts_and_json_ld(): void
     {
         $article = Article::published()->firstOrFail();
         $initialViews = $article->views_count;
@@ -44,6 +69,8 @@ class Bm3PressTest extends TestCase
         $this->get(route('articles.show', $article))
             ->assertOk()
             ->assertSee('NewsArticle')
+            ->assertSee('bm3AudioPlayer')
+            ->assertSee('Dengarkan')
             ->assertSee($article->title);
 
         $this->assertSame($initialViews + 1, $article->fresh()->views_count);
@@ -58,22 +85,6 @@ class Bm3PressTest extends TestCase
         $this->assertSame($initialViews + 1, $article->fresh()->views_count);
     }
 
-    public function test_translate_article_endpoint_returns_translated_content(): void
-    {
-        Http::fake([
-            'translate.googleapis.com/*' => Http::response([[['Translated segment', 'Teks asli']]], 200),
-        ]);
-
-        $article = Article::published()->firstOrFail();
-
-        $this->postJson(route('articles.translate'), [
-            'article_id' => $article->id,
-            'target' => 'en',
-        ])
-            ->assertOk()
-            ->assertJsonStructure(['title', 'excerpt', 'paragraphs']);
-    }
-
     public function test_draft_article_is_not_accessible_publicly(): void
     {
         $draft = Article::where('status', 'draft')->firstOrFail();
@@ -86,12 +97,33 @@ class Bm3PressTest extends TestCase
         $this->get('/sitemap.xml')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=utf-8')
-            ->assertSee('<urlset', false);
+            ->assertSee('<urlset', false)
+            ->assertSee('/galeri')
+            ->assertSee('/tentang');
 
         $this->get('/robots.txt')
             ->assertOk()
             ->assertSee('Disallow: /admin')
             ->assertSee('Sitemap:');
+    }
+
+    public function test_back_to_dashboard_button_visibility_for_guest_admin_and_editor(): void
+    {
+        // Guest: tidak melihat Kembali ke Dashboard
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Masuk')
+            ->assertDontSee('Kembali ke Dashboard');
+
+        // Admin: melihat tepat 1 tombol Kembali ke Dashboard
+        $admin = User::where('username', 'admin26')->firstOrFail();
+        $adminResponse = $this->actingAs($admin)->get('/')->assertOk();
+        $this->assertSame(1, substr_count($adminResponse->getContent(), 'Kembali ke Dashboard'));
+
+        // Editor: melihat tepat 1 tombol Kembali ke Dashboard
+        $editor = User::where('username', '26editor')->firstOrFail();
+        $editorResponse = $this->actingAs($editor)->get('/')->assertOk();
+        $this->assertSame(1, substr_count($editorResponse->getContent(), 'Kembali ke Dashboard'));
     }
 
     public function test_admin_and_editor_authentication_and_rbac(): void

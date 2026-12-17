@@ -5,12 +5,31 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-    <div class="border-t-2 border-neutral-900 border-b border-neutral-200 pt-5 pb-6 mb-8">
-        <p class="text-[11px] font-bold uppercase tracking-widest text-accent">Rubrik Berita</p>
-        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink mt-1">{{ $category->name }}</h1>
-        @if ($category->description)
-            <p class="text-sm text-muted mt-2 max-w-2xl leading-relaxed">{{ $category->description }}</p>
-        @endif
+    <div class="border-t-2 border-neutral-900 border-b border-neutral-200 pt-5 pb-6 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-accent">Rubrik Berita</p>
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold text-ink mt-1">{{ $category->name }}</h1>
+            @if ($category->description)
+                <p class="text-sm text-muted mt-2 max-w-2xl leading-relaxed">{{ $category->description }}</p>
+            @endif
+        </div>
+
+        <form action="{{ route('articles.index') }}" method="GET" class="flex items-center w-full lg:w-auto">
+            <input type="hidden" name="kategori" value="{{ $category->slug }}">
+            <label for="category-search" class="sr-only">Cari berita di {{ $category->name }}</label>
+            <input
+                id="category-search"
+                type="search"
+                name="q"
+                placeholder="Cari di {{ $category->name }}..."
+                class="flex-1 sm:w-56 text-sm px-3.5 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
+            >
+            <button type="submit" aria-label="Cari berita" class="px-3.5 py-2 bg-accent text-white rounded-r-sm hover:bg-accent-hover cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                </svg>
+            </button>
+        </form>
     </div>
 
     @if ($articles->isEmpty())
