@@ -37,6 +37,9 @@
                 <a href="{{ route('admin.articles.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.articles.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
                     Berita
                 </a>
+                <a href="{{ route('admin.galeri.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.galeri.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                    Galeri
+                </a>
 
                 @if (auth()->user()->isAdmin())
                     <div class="pt-4 mt-4 border-t border-neutral-800">

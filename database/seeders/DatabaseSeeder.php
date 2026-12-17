@@ -7,6 +7,7 @@ use App\Models\Agenda;
 use App\Models\Article;
 use App\Models\ArticleDailyView;
 use App\Models\Category;
+use App\Models\Gallery;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -310,6 +311,37 @@ class DatabaseSeeder extends Seeder
 
         foreach ($settings as $key => $value) {
             Setting::create(['key' => $key, 'value' => $value]);
+        }
+
+        $galleries = [
+            [
+                'user_id' => $admin->id,
+                'image_path' => 'galleries/galeri-1.jpg',
+                'description' => 'Latihan intensif tim Web Technologies jurusan RPL menjelang seleksi LKS tingkat Kabupaten.',
+                'published_at' => now()->subDays(1)->toDateString(),
+            ],
+            [
+                'user_id' => $editorMm->id,
+                'image_path' => 'galleries/galeri-2.jpg',
+                'description' => 'Suasana pameran karya desain grafis, fotografi, dan film pendek siswa kelas XII Multimedia.',
+                'published_at' => now()->subDays(3)->toDateString(),
+            ],
+            [
+                'user_id' => $editor->id,
+                'image_path' => 'galleries/galeri-3.jpg',
+                'description' => 'Pelaksanaan Uji Kompetensi Keahlian (UKK) bersama asesor eksternal dari mitra industri.',
+                'published_at' => now()->subDays(5)->toDateString(),
+            ],
+            [
+                'user_id' => $admin->id,
+                'image_path' => 'galleries/galeri-4.jpg',
+                'description' => 'Suasana pagi di lingkungan gedung utama SMK Bina Mandiri Multimedia.',
+                'published_at' => now()->subDays(8)->toDateString(),
+            ],
+        ];
+
+        foreach ($galleries as $gallery) {
+            Gallery::create($gallery);
         }
 
         ActivityLog::create([

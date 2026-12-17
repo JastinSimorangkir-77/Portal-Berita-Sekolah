@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EditorController as AdminEditorController;
+use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SitemapController;
@@ -37,6 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/quick-draft', [DashboardController::class, 'quickDraft'])->name('quick-draft');
 
         Route::resource('articles', AdminArticleController::class)->except(['show']);
+        Route::resource('galeri', AdminGalleryController::class)->except(['show']);
 
         Route::middleware('role:admin')->group(function (): void {
             Route::patch('/articles/{article}/toggle-featured', [AdminArticleController::class, 'toggleFeatured'])

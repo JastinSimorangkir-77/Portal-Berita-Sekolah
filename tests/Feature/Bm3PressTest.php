@@ -6,8 +6,11 @@ use App\Models\ActivityLog;
 use App\Models\Article;
 use App\Models\ArticleDailyView;
 use App\Models\Category;
+use App\Models\Gallery;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class Bm3PressTest extends TestCase
@@ -37,7 +40,9 @@ class Bm3PressTest extends TestCase
 
         $this->get('/galeri')
             ->assertOk()
-            ->assertSee('Galeri')
+            ->assertSee('Galeri Foto Sekolah')
+            ->assertDontSee('Baca Berita Terkait')
+            ->assertDontSee('id="gallery-kategori"', false)
             ->assertDontSee('id="articles-search"', false);
 
         $this->get('/tentang')
@@ -185,5 +190,41 @@ class Bm3PressTest extends TestCase
         $this->postJson('/admin/categories/quick-store', [
             'name' => 'Teknologi Informasi',
         ])->assertCreated()->assertJson(['name' => 'Teknologi Informasi']);
+    }
+
+    public function test_gallery_management_and_rbac_for_admin_and_editor(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::where('username', 'admin26')->firstOrFail();
+        $editor = User::where('username', '26editor')->firstOrFail();
+
+        // Admin unggah foto galeri
+        $this->actingAs($admin)->post(route('admin.galeri.store'), [
+            'image' => UploadedFile::fake()->image('kegiatan-admin.jpg'),
+            'description' => 'Foto kegiatan upacara dari admin.',
+            'published_at' => '2026-12-17',
+        ])->assertRedirect(route('admin.galeri.index'));
+
+        $adminPhoto = Gallery::where('description', 'Foto kegiatan upacara dari admin.')->firstOrFail();
+        Storage::disk('public')->assertExists($adminPhoto->image_path);
+
+        // Editor unggah foto miliknya sendiri
+        $this->actingAs($editor)->post(route('admin.galeri.store'), [
+            'image' => UploadedFile::fake()->image('kegiatan-editor.jpg'),
+            'description' => 'Foto liputan OSIS dari editor.',
+            'published_at' => '2026-12-17',
+        ])->assertRedirect(route('admin.galeri.index'));
+
+        // Editor tidak boleh edit atau hapus foto milik admin (403)
+        $this->actingAs($editor)->get(route('admin.galeri.edit', $adminPhoto))->assertForbidden();
+        $this->actingAs($editor)->delete(route('admin.galeri.destroy', $adminPhoto))->assertForbidden();
+
+        // Foto yang diunggah tampil di /galeri publik
+        $this->get('/galeri')
+            ->assertOk()
+            ->assertSee('Foto kegiatan upacara dari admin.')
+            ->assertSee('Foto liputan OSIS dari editor.')
+            ->assertSee('17 Desember 2026');
     }
 }

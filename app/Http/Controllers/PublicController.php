@@ -6,6 +6,7 @@ use App\Models\Agenda;
 use App\Models\Article;
 use App\Models\ArticleDailyView;
 use App\Models\Category;
+use App\Models\Gallery;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -130,25 +131,13 @@ class PublicController extends Controller
         return view('public.agendas.index', compact('upcomingAgendas', 'completedAgendas'));
     }
 
-    public function gallery(Request $request): View
+    public function gallery(): View
     {
-        $categorySlug = trim((string) $request->query('kategori', ''));
-        $selectedCategory = $categorySlug !== ''
-            ? Category::where('slug', $categorySlug)->first()
-            : null;
+        $photos = Gallery::latest('published_at')
+            ->latest('id')
+            ->paginate(12);
 
-        $photos = Article::with('category')
-            ->published()
-            ->whereNotNull('cover_image')
-            ->where('cover_image', '!=', '')
-            ->when($selectedCategory, fn ($query) => $query->where('category_id', $selectedCategory->id))
-            ->latest('published_at')
-            ->paginate(12)
-            ->withQueryString();
-
-        $categories = Category::orderBy('name')->get();
-
-        return view('public.gallery.index', compact('photos', 'categories', 'selectedCategory'));
+        return view('public.gallery.index', compact('photos'));
     }
 
     public function about(): View

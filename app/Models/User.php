@@ -58,6 +58,11 @@ class User extends Authenticatable
         return $this->hasMany(Article::class);
     }
 
+    public function galleries(): HasMany
+    {
+        return $this->hasMany(Gallery::class);
+    }
+
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
