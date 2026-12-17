@@ -156,50 +156,96 @@
         @yield('content')
     </main>
 
-    <footer class="mt-16 border-t border-rule bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
-            <div>
-                <h2 class="font-serif text-xl font-bold text-ink">{{ $siteName }}</h2>
-                <p class="text-muted mt-2 leading-relaxed">
+    <footer class="mt-16 bg-black text-white border-t border-neutral-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+            <div class="sm:col-span-2 lg:col-span-1">
+                <a href="{{ route('home') }}" class="font-serif text-2xl font-bold text-white tracking-tight hover:text-neutral-300 transition-colors">
+                    {{ $siteName }}
+                </a>
+                <p class="text-[#a3a3a3] mt-3 leading-relaxed">
                     {{ $siteDescription }}
                 </p>
+                <div class="flex items-center gap-3 mt-5">
+                    @if (! empty($siteSettings['social_twitter']))
+                        <a
+                            href="{{ $siteSettings['social_twitter'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Twitter {{ $siteName }}"
+                            class="w-9 h-9 rounded-full border border-neutral-800 flex items-center justify-center text-[#a3a3a3] hover:text-white hover:border-neutral-600 transition-colors"
+                        >
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                        </a>
+                    @endif
+                    @if (! empty($siteSettings['social_facebook']))
+                        <a
+                            href="{{ $siteSettings['social_facebook'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Facebook {{ $siteName }}"
+                            class="w-9 h-9 rounded-full border border-neutral-800 flex items-center justify-center text-[#a3a3a3] hover:text-white hover:border-neutral-600 transition-colors"
+                        >
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z"/>
+                            </svg>
+                        </a>
+                    @endif
+                    @if (! empty($siteSettings['social_instagram']))
+                        <a
+                            href="{{ $siteSettings['social_instagram'] }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram {{ $siteName }}"
+                            class="w-9 h-9 rounded-full border border-neutral-800 flex items-center justify-center text-[#a3a3a3] hover:text-white hover:border-neutral-600 transition-colors"
+                        >
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5zm8.95 1.35a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/>
+                            </svg>
+                        </a>
+                    @endif
+                </div>
             </div>
+
             <div>
-                <h3 class="font-semibold text-ink uppercase tracking-wider text-xs mb-3">Rubrik Utama</h3>
-                <ul class="space-y-2 text-muted">
+                <h3 class="font-semibold text-white uppercase tracking-wider text-xs mb-3.5">Rubrik Berita</h3>
+                <ul class="space-y-2.5 text-[#a3a3a3]">
                     @foreach ($navCategories as $navCategory)
                         <li>
-                            <a href="{{ route('categories.show', $navCategory) }}" class="hover:text-accent">
+                            <a href="{{ route('categories.show', $navCategory) }}" class="hover:text-white transition-colors">
                                 {{ $navCategory->name }}
                             </a>
                         </li>
                     @endforeach
-                    <li><a href="{{ route('agendas.index') }}" class="hover:text-accent">Agenda Sekolah</a></li>
                 </ul>
             </div>
+
             <div>
-                <h3 class="font-semibold text-ink uppercase tracking-wider text-xs mb-3">Redaksi &amp; Kontak</h3>
-                <p class="text-muted">{{ $siteSettings['contact_address'] ?? 'SMK Bina Mandiri Multimedia' }}</p>
+                <h3 class="font-semibold text-white uppercase tracking-wider text-xs mb-3.5">Tautan Cepat</h3>
+                <ul class="space-y-2.5 text-[#a3a3a3]">
+                    <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a></li>
+                    <li><a href="{{ route('articles.index') }}" class="hover:text-white transition-colors">Berita</a></li>
+                    <li><a href="{{ route('agendas.index') }}" class="hover:text-white transition-colors">Agenda</a></li>
+                    <li><a href="{{ route('admin.login') }}" data-no-spa class="hover:text-white transition-colors">Redaksi</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="font-semibold text-white uppercase tracking-wider text-xs mb-3.5">Kontak Redaksi</h3>
+                <p class="text-[#a3a3a3] leading-relaxed">{{ $siteSettings['contact_address'] ?? 'SMK Bina Mandiri Multimedia' }}</p>
                 @if (! empty($siteSettings['contact_email']))
-                    <p class="text-muted mt-1">Email: {{ $siteSettings['contact_email'] }}</p>
+                    <p class="text-[#a3a3a3] mt-2">
+                        Email: <a href="mailto:{{ $siteSettings['contact_email'] }}" class="text-white hover:underline">{{ $siteSettings['contact_email'] }}</a>
+                    </p>
                 @endif
-                <div class="flex items-center gap-4 mt-4 text-xs font-medium text-accent">
-                    @if (! empty($siteSettings['social_instagram']))
-                        <a href="{{ $siteSettings['social_instagram'] }}" target="_blank" rel="noopener noreferrer" class="hover:underline">Instagram</a>
-                    @endif
-                    @if (! empty($siteSettings['social_facebook']))
-                        <a href="{{ $siteSettings['social_facebook'] }}" target="_blank" rel="noopener noreferrer" class="hover:underline">Facebook</a>
-                    @endif
-                    @if (! empty($siteSettings['social_twitter']))
-                        <a href="{{ $siteSettings['social_twitter'] }}" target="_blank" rel="noopener noreferrer" class="hover:underline">Twitter</a>
-                    @endif
-                </div>
             </div>
         </div>
-        <div class="border-t border-rule bg-paper">
-            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+
+        <div class="border-t border-neutral-800">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#a3a3a3]">
                 <span>&copy; {{ date('Y') }} {{ $siteName }} — SMK Bina Mandiri Multimedia.</span>
-                <a href="{{ route('sitemap') }}" data-no-spa class="hover:text-accent">Peta Situs (XML)</a>
+                <a href="{{ route('sitemap') }}" data-no-spa class="hover:text-white transition-colors">Peta Situs (XML)</a>
             </div>
         </div>
     </footer>
