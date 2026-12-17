@@ -1,0 +1,83 @@
+@extends('layouts.public')
+
+@section('title', ($search !== '' ? "Hasil Pencarian: {$search} — " : 'Semua Berita — ') . ($siteSettings['site_name'] ?? 'BM3 Press'))
+
+@section('content')
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <div class="border-b border-ink pb-4 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-accent">Indeks Redaksi</p>
+            <h1 class="font-serif text-2xl sm:text-3xl font-bold mt-1">
+                @if ($search !== '')
+                    Hasil pencarian: "{{ $search }}"
+                @else
+                    Semua Berita Sekolah
+                @endif
+            </h1>
+        </div>
+
+        <form action="{{ route('articles.index') }}" method="GET" class="flex w-full sm:w-auto">
+            <label for="page-search" class="sr-only">Cari berita</label>
+            <input
+                id="page-search"
+                type="search"
+                name="q"
+                value="{{ $search }}"
+                placeholder="Cari judul atau topik..."
+                class="flex-1 sm:w-64 text-sm px-3 py-2 bg-white border border-rule rounded-l-md focus:outline-none focus:border-accent"
+            >
+            <button type="submit" class="px-4 py-2 text-sm bg-accent text-white rounded-r-md hover:bg-accent-hover">
+                Cari
+            </button>
+        </form>
+    </div>
+
+    @if ($articles->isEmpty())
+        <div class="bg-white border border-rule p-10 text-center">
+            <p class="font-serif text-lg text-ink">Tidak ditemukan berita yang sesuai.</p>
+            <p class="text-sm text-muted mt-1">Coba kata kunci lain atau lihat rubrik yang tersedia.</p>
+            @if ($search !== '')
+                <a href="{{ route('articles.index') }}" class="inline-block mt-4 text-sm font-semibold text-accent hover:underline">
+                    Tampilkan semua berita
+                </a>
+            @endif
+        </div>
+    @else
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10">
+            @foreach ($articles as $article)
+                <article class="flex flex-col">
+                    <a href="{{ route('articles.show', $article) }}" class="block">
+                        @include('public.partials.article-cover', ['article' => $article])
+                    </a>
+                    <div class="mt-3 flex-1 flex flex-col">
+                        <div class="flex items-center gap-2 text-xs text-muted">
+                            <a href="{{ route('categories.show', $article->category) }}" class="font-semibold uppercase tracking-wider text-accent hover:underline">
+                                {{ $article->category->name }}
+                            </a>
+                            <span>&middot;</span>
+                            <time datetime="{{ $article->published_at->toIso8601String() }}">
+                                {{ $article->published_at->translatedFormat('d M Y') }}
+                            </time>
+                        </div>
+                        <h2 class="font-serif text-xl font-bold leading-snug mt-1.5">
+                            <a href="{{ route('articles.show', $article) }}" class="hover:text-accent transition-colors">
+                                {{ $article->title }}
+                            </a>
+                        </h2>
+                        <p class="text-sm text-muted mt-2 line-clamp-3 flex-1">
+                            {{ $article->excerpt }}
+                        </p>
+                        <p class="text-xs text-muted mt-3">
+                            Oleh <span class="font-medium text-ink">{{ $article->author->name }}</span>
+                        </p>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-rule">
+            {{ $articles->links() }}
+        </div>
+    @endif
+</div>
+@endsection

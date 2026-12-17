@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @php
+        $siteName = $siteSettings['site_name'] ?? 'BM3 Press';
+        $siteTagline = $siteSettings['site_tagline'] ?? 'Portal Berita & Agenda Resmi SMK Bina Mandiri Multimedia';
+        $siteDescription = $siteSettings['site_description'] ?? $siteTagline;
+        $metaTitle = trim($__env->yieldContent('title', $siteName . ' — ' . $siteTagline));
+        $metaDescription = trim($__env->yieldContent('meta_description', $siteDescription));
+        $ogType = trim($__env->yieldContent('og_type', 'website'));
+        $ogImage = trim($__env->yieldContent('og_image', ''));
+    @endphp
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:type" content="{{ $ogType }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if ($ogImage !== '')
+        <meta property="og:image" content="{{ $ogImage }}">
+    @endif
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-accent focus:text-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium">
+        Lewati ke konten utama
+    </a>
+
+    <!-- Masthead atas -->
+    <div class="border-b border-rule bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <span>{{ now()->translatedFormat('l, d F Y') }}</span>
+            <span>SMK Bina Mandiri Multimedia</span>
+        </div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 border-t border-rule/60 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+            <div>
+                <a href="{{ route('home') }}" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink hover:text-accent transition-colors">
+                    {{ $siteName }}
+                </a>
+                <p class="text-sm text-muted mt-0.5">{{ $siteTagline }}</p>
+            </div>
+            <div class="text-xs text-muted">
+                <a href="{{ route('admin.login') }}" data-no-spa class="hover:text-accent underline underline-offset-4">
+                    Ruang Redaksi
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar sticky -->
+    <header x-data="{ open: false, searchOpen: false }" class="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-rule">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-14">
+                <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6 text-sm font-medium">
+                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-accent font-semibold' : 'text-ink hover:text-accent' }}">
+                        Beranda
+                    </a>
+                    <a href="{{ route('articles.index') }}" class="{{ request()->routeIs('articles.*') ? 'text-accent font-semibold' : 'text-ink hover:text-accent' }}">
+                        Berita
+                    </a>
+                    @foreach ($navCategories as $navCategory)
+                        <a href="{{ route('categories.show', $navCategory) }}" class="{{ request()->is('kategori/' . $navCategory->slug) ? 'text-accent font-semibold' : 'text-muted hover:text-accent' }}">
+                            {{ $navCategory->name }}
+                        </a>
+                    @endforeach
+                    <a href="{{ route('agendas.index') }}" class="{{ request()->routeIs('agendas.*') ? 'text-accent font-semibold' : 'text-ink hover:text-accent' }}">
+                        Agenda
+                    </a>
+                </nav>
+
+                <div class="flex md:hidden items-center gap-3">
+                    <button
+                        type="button"
+                        @click="open = !open"
+                        :aria-expanded="open.toString()"
+                        aria-label="Buka menu navigasi"
+                        class="p-2 -ml-2 text-ink hover:text-accent border border-rule rounded-md"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
+                            <path x-show="open" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                    <a href="{{ route('home') }}" class="font-serif font-bold text-lg text-ink">{{ $siteName }}</a>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <form action="{{ route('articles.index') }}" method="GET" class="hidden sm:flex items-center">
+                        <label for="nav-search" class="sr-only">Cari berita</label>
+                        <input
+                            id="nav-search"
+                            type="search"
+                            name="q"
+                            value="{{ request('q') }}"
+                            placeholder="Cari berita..."
+                            class="w-44 lg:w-56 text-sm px-3 py-1.5 bg-paper border border-rule rounded-l-md focus:outline-none focus:border-accent"
+                        >
+                        <button type="submit" class="px-3 py-1.5 text-sm bg-accent text-white rounded-r-md hover:bg-accent-hover">
+                            Cari
+                        </button>
+                    </form>
+                    <button
+                        type="button"
+                        @click="searchOpen = !searchOpen"
+                        class="sm:hidden p-2 text-ink hover:text-accent border border-rule rounded-md"
+                        aria-label="Cari berita"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form pencarian mobile -->
+            <div x-show="searchOpen" x-cloak class="sm:hidden pb-3">
+                <form action="{{ route('articles.index') }}" method="GET" class="flex">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="Kata kunci berita..."
+                        class="flex-1 text-sm px-3 py-2 bg-paper border border-rule rounded-l-md focus:outline-none focus:border-accent"
+                    >
+                    <button type="submit" class="px-4 py-2 text-sm bg-accent text-white rounded-r-md">Cari</button>
+                </form>
+            </div>
+
+            <!-- Menu mobile -->
+            <div x-show="open" x-cloak @click.away="open = false" class="md:hidden border-t border-rule py-3 space-y-1 text-sm">
+                <a href="{{ route('home') }}" @click="open = false" class="block px-2 py-2 rounded hover:bg-paper font-medium">Beranda</a>
+                <a href="{{ route('articles.index') }}" @click="open = false" class="block px-2 py-2 rounded hover:bg-paper font-medium">Semua Berita</a>
+                <a href="{{ route('agendas.index') }}" @click="open = false" class="block px-2 py-2 rounded hover:bg-paper font-medium">Agenda Sekolah</a>
+                <div class="pt-2 mt-2 border-t border-rule">
+                    <p class="px-2 pb-1 text-xs font-semibold uppercase tracking-wider text-muted">Rubrik</p>
+                    @foreach ($navCategories as $navCategory)
+                        <a href="{{ route('categories.show', $navCategory) }}" @click="open = false" class="block px-2 py-1.5 rounded hover:bg-paper text-muted">
+                            {{ $navCategory->name }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" data-spa-container class="flex-1 spa-transition">
+        @yield('content')
+    </main>
+
+    <footer class="mt-16 border-t border-rule bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+            <div>
+                <h2 class="font-serif text-xl font-bold text-ink">{{ $siteName }}</h2>
+                <p class="text-muted mt-2 leading-relaxed">
+                    {{ $siteDescription }}
+                </p>
+            </div>
+            <div>
+                <h3 class="font-semibold text-ink uppercase tracking-wider text-xs mb-3">Rubrik Utama</h3>
+                <ul class="space-y-2 text-muted">
+                    @foreach ($navCategories as $navCategory)
+                        <li>
+                            <a href="{{ route('categories.show', $navCategory) }}" class="hover:text-accent">
+                                {{ $navCategory->name }}
+                            </a>
+                        </li>
+                    @endforeach
+                    <li><a href="{{ route('agendas.index') }}" class="hover:text-accent">Agenda Sekolah</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="font-semibold text-ink uppercase tracking-wider text-xs mb-3">Redaksi &amp; Kontak</h3>
+                <p class="text-muted">{{ $siteSettings['contact_address'] ?? 'SMK Bina Mandiri Multimedia' }}</p>
+                @if (! empty($siteSettings['contact_email']))
+                    <p class="text-muted mt-1">Email: {{ $siteSettings['contact_email'] }}</p>
+                @endif
+                <div class="flex items-center gap-4 mt-4 text-xs font-medium text-accent">
+                    @if (! empty($siteSettings['social_instagram']))
+                        <a href="{{ $siteSettings['social_instagram'] }}" target="_blank" rel="noopener noreferrer" class="hover:underline">Instagram</a>
+                    @endif
+                    @if (! empty($siteSettings['social_facebook']))
+                        <a href="{{ $siteSettings['social_facebook'] }}" target="_blank" rel="noopener noreferrer" class="hover:underline">Facebook</a>
+                    @endif
+                    @if (! empty($siteSettings['social_twitter']))
+                        <a href="{{ $siteSettings['social_twitter'] }}" target="_blank" rel="noopener noreferrer" class="hover:underline">Twitter</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div class="border-t border-rule bg-paper">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+                <span>&copy; {{ date('Y') }} {{ $siteName }} — SMK Bina Mandiri Multimedia.</span>
+                <a href="{{ route('sitemap') }}" data-no-spa class="hover:text-accent">Peta Situs (XML)</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
