@@ -52,17 +52,17 @@
     </div>
 
     <!-- Navbar utama sticky -->
-    <header x-data="{ mobileOpen: false, catOpen: false, searchOpen: false }" class="sticky top-0 z-40 bg-white/95 border-b border-neutral-200">
+    <header x-data="{ mobileOpen: false, catOpen: false }" class="sticky top-0 z-40 bg-white/95 border-b border-neutral-200">
         <div class="max-w-6xl mx-auto px-4 sm:px-6">
             <div class="flex items-center justify-between h-16 gap-4">
-                <!-- Kiri: Logo -->
-                <div class="flex items-center gap-3">
+                <!-- Kiri: Hamburger Mobile + Logo -->
+                <div class="flex items-center gap-3 shrink-0">
                     <button
                         type="button"
                         @click="mobileOpen = !mobileOpen"
                         :aria-expanded="mobileOpen.toString()"
                         aria-label="Buka menu navigasi"
-                        class="md:hidden p-2 -ml-2 text-ink hover:text-accent border border-neutral-200 rounded-sm"
+                        class="lg:hidden p-2 -ml-2 text-ink hover:text-accent border border-neutral-200 rounded-sm"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path x-show="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
@@ -75,7 +75,7 @@
                 </div>
 
                 <!-- Tengah: Navigasi Desktop -->
-                <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-7 text-sm">
+                <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-6 text-sm">
                     <a
                         href="{{ route('home') }}"
                         data-nav-link
@@ -130,58 +130,68 @@
                     </a>
                 </nav>
 
-                <!-- Kanan: Tombol Cari -->
-                <div class="flex items-center gap-2">
-                    <button
-                        type="button"
-                        @click="searchOpen = !searchOpen; $nextTick(() => { if (searchOpen) $refs.searchInput.focus(); })"
-                        :aria-expanded="searchOpen.toString()"
-                        aria-label="Buka pencarian berita"
-                        class="p-2 text-ink hover:text-accent border border-neutral-200 rounded-sm cursor-pointer transition-colors"
+                <!-- Kanan: Search Bar Sejajar (Desktop) + Tombol Login Redaksi Menonjol -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <form action="{{ route('articles.index') }}" method="GET" class="hidden lg:flex items-center">
+                        <label for="nav-search" class="sr-only">Cari berita</label>
+                        <input
+                            id="nav-search"
+                            type="search"
+                            name="q"
+                            value="{{ request('q') }}"
+                            placeholder="Cari berita..."
+                            class="w-44 xl:w-52 text-xs px-3 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
+                        >
+                        <button
+                            type="submit"
+                            aria-label="Cari berita"
+                            class="px-2.5 py-2 bg-paper border border-neutral-200 rounded-r-sm text-muted hover:text-accent cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                            </svg>
+                        </button>
+                    </form>
+
+                    <a
+                        href="{{ route('admin.login') }}"
+                        data-no-spa
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-ink text-white rounded-sm hover:bg-accent transition-colors"
                     >
+                        <span>Login Redaksi</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Drawer Menu Mobile -->
+            <div x-show="mobileOpen" x-cloak @click.away="mobileOpen = false" class="lg:hidden border-t border-neutral-200 py-3 space-y-2 text-sm">
+                <form action="{{ route('articles.index') }}" method="GET" @submit="mobileOpen = false" class="flex pb-2">
+                    <label for="mobile-nav-search" class="sr-only">Cari berita</label>
+                    <input
+                        id="mobile-nav-search"
+                        type="search"
+                        name="q"
+                        value="{{ request('q') }}"
+                        placeholder="Cari judul atau topik..."
+                        class="flex-1 text-sm px-3 py-2 bg-paper border border-neutral-200 border-r-0 rounded-l-sm focus:outline-none focus:border-accent"
+                    >
+                    <button type="submit" aria-label="Cari berita" class="px-3.5 py-2 bg-accent text-white rounded-r-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
                         </svg>
                     </button>
-                </div>
-            </div>
-
-            <!-- Baris pencarian ringkas -->
-            <div x-show="searchOpen" x-cloak x-transition.opacity.duration.150ms class="border-t border-neutral-200 py-3">
-                <form action="{{ route('articles.index') }}" method="GET" @submit="searchOpen = false" class="flex gap-2 max-w-xl ml-auto">
-                    <label for="nav-search" class="sr-only">Cari berita</label>
-                    <input
-                        id="nav-search"
-                        x-ref="searchInput"
-                        type="search"
-                        name="q"
-                        value="{{ request('q') }}"
-                        placeholder="Cari judul, topik, atau kegiatan..."
-                        class="flex-1 text-sm px-3.5 py-2 bg-paper border border-neutral-200 rounded-sm focus:outline-none focus:border-accent"
-                    >
-                    <button type="submit" class="px-4 py-2 text-sm font-medium bg-accent text-white rounded-sm hover:bg-accent-hover cursor-pointer">
-                        Cari
-                    </button>
                 </form>
-            </div>
 
-            <!-- Drawer Menu Mobile -->
-            <div x-show="mobileOpen" x-cloak @click.away="mobileOpen = false" class="md:hidden border-t border-neutral-200 py-3 space-y-1 text-sm">
-                <a href="{{ route('home') }}" @click="mobileOpen = false" class="block px-2 py-2.5 font-medium {{ request()->routeIs('home') ? 'text-accent' : 'text-ink' }}">Beranda</a>
-                <a href="{{ route('articles.index') }}" @click="mobileOpen = false" class="block px-2 py-2.5 font-medium {{ request()->routeIs('articles.*') ? 'text-accent' : 'text-ink' }}">Berita</a>
-                <a href="{{ route('agendas.index') }}" @click="mobileOpen = false" class="block px-2 py-2.5 font-medium {{ request()->routeIs('agendas.*') ? 'text-accent' : 'text-ink' }}">Agenda</a>
+                <a href="{{ route('home') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('home') ? 'text-accent' : 'text-ink' }}">Beranda</a>
+                <a href="{{ route('articles.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('articles.*') ? 'text-accent' : 'text-ink' }}">Berita</a>
+                <a href="{{ route('agendas.index') }}" @click="mobileOpen = false" class="block px-2 py-2 font-medium {{ request()->routeIs('agendas.*') ? 'text-accent' : 'text-ink' }}">Agenda</a>
                 <div class="pt-2 mt-2 border-t border-neutral-200">
                     <p class="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Rubrik Berita</p>
                     @foreach ($navCategories as $navCategory)
-                        <a href="{{ route('categories.show', $navCategory) }}" @click="mobileOpen = false" class="block px-2 py-2 text-muted hover:text-accent">
+                        <a href="{{ route('categories.show', $navCategory) }}" @click="mobileOpen = false" class="block px-2 py-1.5 text-muted hover:text-accent">
                             {{ $navCategory->name }}
                         </a>
                     @endforeach
-                </div>
-                <div class="pt-2 mt-2 border-t border-neutral-200">
-                    <a href="{{ route('admin.login') }}" data-no-spa class="block px-2 py-2 text-xs font-semibold text-accent">
-                        Masuk Ruang Redaksi &rarr;
-                    </a>
                 </div>
             </div>
         </div>

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\ActivityLog;
 use App\Models\Agenda;
 use App\Models\Article;
+use App\Models\ArticleDailyView;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\User;
@@ -209,10 +210,28 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($articles as $item) {
-            Article::create([
+            $created = Article::create([
                 ...$item,
                 'slug' => Str::slug($item['title']),
             ]);
+
+            if ($created->status === 'published') {
+                $remaining = $created->views_count;
+                for ($daysAgo = 13; $daysAgo >= 0; $daysAgo--) {
+                    $daily = $daysAgo === 0
+                        ? $remaining
+                        : min($remaining, (int) round($created->views_count * (0.04 + (($daysAgo + $created->id) % 5) * 0.02)));
+
+                    if ($daily > 0) {
+                        ArticleDailyView::create([
+                            'article_id' => $created->id,
+                            'view_date' => now()->subDays($daysAgo)->toDateString(),
+                            'views_count' => $daily,
+                        ]);
+                        $remaining -= $daily;
+                    }
+                }
+            }
         }
 
         $agendas = [

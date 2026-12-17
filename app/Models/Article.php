@@ -64,6 +64,11 @@ class Article extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function dailyViews(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ArticleDailyView::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published')

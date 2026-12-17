@@ -4,9 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\ActivityLog;
 use App\Models\Article;
+use App\Models\ArticleDailyView;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class Bm3PressTest extends TestCase
@@ -21,7 +23,11 @@ class Bm3PressTest extends TestCase
 
     public function test_public_pages_render_correctly(): void
     {
-        $this->get('/')->assertOk()->assertSee('BM3 Press');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('BM3 Press')
+            ->assertSee('Login Redaksi')
+            ->assertSee('Cari berita...');
         $this->get('/berita')->assertOk()->assertSee('Semua Berita Sekolah');
         $this->get('/berita?q=LKS')->assertOk()->assertSee('Juara 1 LKS');
         $this->get('/agenda')->assertOk()->assertSee('Mendatang')->assertSee('Terlaksana');
@@ -42,9 +48,30 @@ class Bm3PressTest extends TestCase
 
         $this->assertSame($initialViews + 1, $article->fresh()->views_count);
 
+        $dailyBefore = ArticleDailyView::where('article_id', $article->id)
+            ->where('view_date', now()->toDateString())
+            ->value('views_count');
+        $this->assertNotNull($dailyBefore);
+
         // Request kedua dalam sesi yang sama tidak menambah views_count
         $this->get(route('articles.show', $article))->assertOk();
         $this->assertSame($initialViews + 1, $article->fresh()->views_count);
+    }
+
+    public function test_translate_article_endpoint_returns_translated_content(): void
+    {
+        Http::fake([
+            'translate.googleapis.com/*' => Http::response([[['Translated segment', 'Teks asli']]], 200),
+        ]);
+
+        $article = Article::published()->firstOrFail();
+
+        $this->postJson(route('articles.translate'), [
+            'article_id' => $article->id,
+            'target' => 'en',
+        ])
+            ->assertOk()
+            ->assertJsonStructure(['title', 'excerpt', 'paragraphs']);
     }
 
     public function test_draft_article_is_not_accessible_publicly(): void
@@ -114,6 +141,10 @@ class Bm3PressTest extends TestCase
             'password' => '26admin',
         ])->assertRedirect(route('admin.dashboard'));
 
+        $this->get('/admin?days=7')
+            ->assertOk()
+            ->assertSee('chart-article-views')
+            ->assertSee('chart-daily-views');
         $this->get('/admin/categories')->assertOk();
         $this->get('/admin/agendas')->assertOk();
         $this->get('/admin/editors')->assertOk();
