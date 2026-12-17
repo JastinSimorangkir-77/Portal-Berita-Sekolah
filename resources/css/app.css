@@ -8,12 +8,12 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
-    --color-paper: #f3f1ec;
-    --color-ink: #1a1917;
-    --color-muted: #57534e;
-    --color-rule: #e2dfd7;
-    --color-accent: #1b365d;
-    --color-accent-hover: #132744;
+    --color-paper: #f7f7f5;
+    --color-ink: #18181b;
+    --color-muted: #52525b;
+    --color-rule: #e5e7eb;
+    --color-accent: #1e3a8a;
+    --color-accent-hover: #172554;
 }
 
 @layer base {
@@ -22,19 +22,34 @@
     }
 
     body {
-        background-color: var(--color-paper);
-        background-image: radial-gradient(rgba(27, 54, 93, 0.045) 1px, transparent 1px);
-        background-size: 20px 20px;
+        background-color: #ffffff;
         color: var(--color-ink);
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
     }
+
+    [x-cloak] {
+        display: none !important;
+    }
 }
 
 .spa-transition {
-    transition: opacity 160ms ease;
+    transition: opacity 150ms ease;
 }
 
 .spa-loading {
-    opacity: 0.55;
+    opacity: 0.6;
+}
+
+#spa-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background-color: var(--color-accent);
+    z-index: 9999;
+    opacity: 0;
+    transition: width 220ms ease, opacity 180ms ease;
+    pointer-events: none;
 }
