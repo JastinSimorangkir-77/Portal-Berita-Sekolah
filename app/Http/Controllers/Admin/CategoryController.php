@@ -37,6 +37,30 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil ditambahkan.');
     }
 
+    public function quickStore(CategoryRequest $request): \Illuminate\Http\JsonResponse
+    {
+        $data = $request->validated();
+        $baseSlug = Str::slug($data['slug'] ?? $data['name']) ?: 'kategori';
+        $slug = $baseSlug;
+        $counter = 2;
+
+        while (Category::where('slug', $slug)->exists()) {
+            $slug = "{$baseSlug}-{$counter}";
+            $counter++;
+        }
+
+        $category = Category::create([
+            'name' => $data['name'],
+            'slug' => $slug,
+            'description' => $data['description'] ?? null,
+        ]);
+
+        return response()->json([
+            'id' => $category->id,
+            'name' => $category->name,
+        ], 201);
+    }
+
     public function edit(Category $category): View
     {
         return view('admin.categories.edit', compact('category'));

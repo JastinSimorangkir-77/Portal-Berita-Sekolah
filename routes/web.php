@@ -40,6 +40,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::patch('/articles/{article}/toggle-featured', [AdminArticleController::class, 'toggleFeatured'])
                 ->name('articles.toggle-featured');
 
+            Route::post('/categories/quick-store', [AdminCategoryController::class, 'quickStore'])
+                ->name('categories.quick-store');
             Route::resource('categories', AdminCategoryController::class)->except(['show']);
             Route::resource('agendas', AdminAgendaController::class)->except(['show']);
             Route::resource('editors', AdminEditorController::class)->except(['show']);

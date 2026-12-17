@@ -8,10 +8,10 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
-    --color-paper: #faf9f6;
-    --color-ink: #1c1917;
+    --color-paper: #f3f1ec;
+    --color-ink: #1a1917;
     --color-muted: #57534e;
-    --color-rule: #e5e2dc;
+    --color-rule: #e2dfd7;
     --color-accent: #1b365d;
     --color-accent-hover: #132744;
 }
@@ -23,6 +23,8 @@
 
     body {
         background-color: var(--color-paper);
+        background-image: radial-gradient(rgba(27, 54, 93, 0.045) 1px, transparent 1px);
+        background-size: 20px 20px;
         color: var(--color-ink);
         font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;

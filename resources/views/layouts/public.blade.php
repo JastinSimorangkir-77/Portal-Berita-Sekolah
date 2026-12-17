@@ -36,20 +36,20 @@
     </a>
 
     <!-- Masthead atas -->
-    <div class="border-b border-rule bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-            <span>{{ now()->translatedFormat('l, d F Y') }}</span>
-            <span>SMK Bina Mandiri Multimedia</span>
+    <div class="border-t-4 border-accent border-b border-rule bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+            <span class="font-medium text-ink">{{ now()->translatedFormat('l, d F Y') }}</span>
+            <span class="tracking-wide uppercase text-[11px] font-semibold text-accent">Edisi Resmi &middot; SMK Bina Mandiri Multimedia</span>
         </div>
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 border-t border-rule/60 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 border-t border-rule/70 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
             <div>
                 <a href="{{ route('home') }}" class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink hover:text-accent transition-colors">
                     {{ $siteName }}
                 </a>
-                <p class="text-sm text-muted mt-0.5">{{ $siteTagline }}</p>
+                <p class="text-sm text-muted mt-1">{{ $siteTagline }}</p>
             </div>
             <div class="text-xs text-muted">
-                <a href="{{ route('admin.login') }}" data-no-spa class="hover:text-accent underline underline-offset-4">
+                <a href="{{ route('admin.login') }}" data-no-spa class="inline-flex items-center px-3 py-1.5 border border-rule bg-paper text-ink font-medium hover:border-accent hover:text-accent transition-colors">
                     Ruang Redaksi
                 </a>
             </div>

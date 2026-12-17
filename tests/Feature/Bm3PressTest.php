@@ -118,5 +118,9 @@ class Bm3PressTest extends TestCase
         $this->get('/admin/agendas')->assertOk();
         $this->get('/admin/editors')->assertOk();
         $this->get('/admin/settings')->assertOk();
+
+        $this->postJson('/admin/categories/quick-store', [
+            'name' => 'Teknologi Informasi',
+        ])->assertCreated()->assertJson(['name' => 'Teknologi Informasi']);
     }
 }

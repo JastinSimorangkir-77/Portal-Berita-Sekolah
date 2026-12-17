@@ -5,8 +5,8 @@
 
     {{-- Berita Pilihan Redaksi --}}
     @if ($featuredArticles->isNotEmpty())
-        <section aria-labelledby="heading-featured">
-            <div class="flex items-baseline justify-between border-b-2 border-ink pb-2 mb-6">
+        <section aria-labelledby="heading-featured" class="bg-white border border-rule p-5 sm:p-7">
+            <div class="flex items-baseline justify-between border-b-2 border-ink pb-2.5 mb-6">
                 <h1 id="heading-featured" class="font-serif text-xl sm:text-2xl font-bold tracking-tight">
                     Berita Pilihan Redaksi
                 </h1>
@@ -82,9 +82,9 @@
     @endif
 
     {{-- Berita Terbaru & Agenda Mendatang --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 pt-4 border-t border-rule">
-        <section aria-labelledby="heading-latest" class="lg:col-span-8">
-            <div class="flex items-baseline justify-between border-b border-ink pb-2 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <section aria-labelledby="heading-latest" class="lg:col-span-8 bg-white border border-rule p-5 sm:p-7">
+            <div class="flex items-baseline justify-between border-b border-ink pb-2.5 mb-6">
                 <h2 id="heading-latest" class="font-serif text-xl font-bold">Berita Terbaru</h2>
                 <a href="{{ route('articles.index') }}" class="text-xs font-semibold uppercase tracking-wider text-accent hover:underline">
                     Indeks Berita
