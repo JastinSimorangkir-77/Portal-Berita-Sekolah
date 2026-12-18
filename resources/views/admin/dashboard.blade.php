@@ -49,7 +49,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-muted mb-3">
-                    Pembaca per Berita (10 Teratas)
+                    Pembaca per Berita Terbit ({{ count($articleChart['values']) }} Berita)
                 </h3>
                 <div class="h-64 relative">
                     <canvas id="chart-article-views"></canvas>

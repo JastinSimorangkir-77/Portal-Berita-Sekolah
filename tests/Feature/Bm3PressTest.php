@@ -267,4 +267,63 @@ class Bm3PressTest extends TestCase
             ->patch(route('admin.articles.toggle-featured', $featured))
             ->assertForbidden();
     }
+
+    public function test_dashboard_article_chart_updates_when_articles_added_deleted_or_status_toggled(): void
+    {
+        $admin = User::where('username', 'admin26')->firstOrFail();
+        $category = Category::firstOrFail();
+        $initialCount = Article::where('status', 'published')->count();
+
+        // 1. Tambah berita baru status published (0 penonton) -> grafik bertambah 1
+        $this->actingAs($admin)->post(route('admin.articles.store'), [
+            'title' => 'Berita Baru Grafik Nol Penonton',
+            'category_id' => $category->id,
+            'excerpt' => 'Ringkasan berita baru.',
+            'body' => 'Isi berita baru.',
+            'status' => 'published',
+        ])->assertRedirect(route('admin.articles.index'));
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('articleChart', fn (array $chart) => in_array('Berita Baru Grafik Nol Penonton', $chart['fullTitles'], true))
+            ->assertSee('Pembaca per Berita Terbit ('.($initialCount + 1).' Berita)');
+
+        // 2. Ubah berita terbit menjadi draft -> grafik berkurang 1
+        $newArticle = Article::where('title', 'Berita Baru Grafik Nol Penonton')->firstOrFail();
+        $this->actingAs($admin)->put(route('admin.articles.update', $newArticle), [
+            'title' => $newArticle->title,
+            'category_id' => $category->id,
+            'excerpt' => $newArticle->excerpt,
+            'body' => $newArticle->body,
+            'status' => 'draft',
+        ])->assertRedirect(route('admin.articles.index'));
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('articleChart', fn (array $chart) => ! in_array('Berita Baru Grafik Nol Penonton', $chart['fullTitles'], true))
+            ->assertSee('Pembaca per Berita Terbit ('.$initialCount.' Berita)');
+
+        // 3. Ubah draft menjadi published -> grafik bertambah 1 lagi
+        $this->actingAs($admin)->put(route('admin.articles.update', $newArticle), [
+            'title' => $newArticle->title,
+            'category_id' => $category->id,
+            'excerpt' => $newArticle->excerpt,
+            'body' => $newArticle->body,
+            'status' => 'published',
+        ])->assertRedirect(route('admin.articles.index'));
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('articleChart', fn (array $chart) => in_array('Berita Baru Grafik Nol Penonton', $chart['fullTitles'], true))
+            ->assertSee('Pembaca per Berita Terbit ('.($initialCount + 1).' Berita)');
+
+        // 4. Hapus berita -> grafik berkurang 1
+        $this->actingAs($admin)->delete(route('admin.articles.destroy', $newArticle))
+            ->assertRedirect(route('admin.articles.index'));
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('articleChart', fn (array $chart) => ! in_array('Berita Baru Grafik Nol Penonton', $chart['fullTitles'], true))
+            ->assertSee('Pembaca per Berita Terbit ('.$initialCount.' Berita)');
+    }
 }

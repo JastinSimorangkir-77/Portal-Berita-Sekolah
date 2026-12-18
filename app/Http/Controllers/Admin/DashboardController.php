@@ -36,17 +36,17 @@ class DashboardController extends Controller
             'total_categories' => Category::count(),
         ];
 
-        // Data Grafik 1: Pembaca per Berita (10 berita teratas)
-        $topArticles = (clone $articleQuery)
+        // Data Grafik 1: Pembaca per Berita Terbit (semua berita published, terbaru di awal)
+        $publishedArticles = (clone $articleQuery)
             ->where('status', 'published')
-            ->orderByDesc('views_count')
-            ->take(10)
+            ->latest('published_at')
+            ->latest('id')
             ->get(['title', 'views_count']);
 
         $articleChart = [
-            'labels' => $topArticles->map(fn (Article $a) => Str::limit($a->title, 28))->values()->all(),
-            'fullTitles' => $topArticles->pluck('title')->values()->all(),
-            'values' => $topArticles->pluck('views_count')->values()->all(),
+            'labels' => $publishedArticles->map(fn (Article $a) => Str::limit($a->title, 24))->values()->all(),
+            'fullTitles' => $publishedArticles->pluck('title')->values()->all(),
+            'values' => $publishedArticles->pluck('views_count')->values()->all(),
         ];
 
         // Data Grafik 2: Total Pembaca per Hari (7 / 14 / 30 hari terakhir)
