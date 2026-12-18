@@ -8,12 +8,14 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
-    --color-paper: #f7f7f5;
-    --color-ink: #18181b;
-    --color-muted: #52525b;
-    --color-rule: #e5e7eb;
-    --color-accent: #1e3a8a;
-    --color-accent-hover: #172554;
+    --color-paper: #f8fafc;
+    --color-tint: #eef1f8;
+    --color-ink: #111827;
+    --color-muted: #475569;
+    --color-rule: #e2e8f0;
+    --color-accent: #253264;
+    --color-accent-hover: #1b254b;
+    --color-accent-light: #3b509b;
 }
 
 @layer base {
@@ -34,20 +36,21 @@
 }
 
 .spa-transition {
-    transition: opacity 150ms ease;
+    transition: opacity 220ms ease, transform 220ms ease;
 }
 
-.spa-loading {
-    opacity: 0.6;
+.spa-leaving {
+    opacity: 0;
+    transform: translateY(4px);
 }
 
 #spa-progress-bar {
     position: fixed;
     top: 0;
     left: 0;
-    height: 2px;
+    height: 3px;
     width: 0%;
-    background-color: var(--color-accent);
+    background-color: #60a5fa;
     z-index: 9999;
     opacity: 0;
     transition: width 220ms ease, opacity 180ms ease;

@@ -72,8 +72,8 @@
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
             @foreach ($articles as $article)
-                <article class="flex flex-col">
-                    <a href="{{ route('articles.show', $article) }}" class="block">
+                <article class="group bg-white border border-rule p-4 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-accent active:scale-[0.99]">
+                    <a href="{{ route('articles.show', $article) }}" class="block overflow-hidden">
                         @include('public.partials.article-cover', ['article' => $article, 'ratio' => 'aspect-[16/9]'])
                     </a>
                     <div class="mt-3.5 flex-1 flex flex-col">
@@ -87,7 +87,7 @@
                             </time>
                         </div>
                         <h2 class="font-serif text-xl font-bold leading-snug text-ink mt-1.5">
-                            <a href="{{ route('articles.show', $article) }}" class="hover:text-accent transition-colors">
+                            <a href="{{ route('articles.show', $article) }}" class="group-hover:text-accent transition-colors">
                                 {{ $article->title }}
                             </a>
                         </h2>

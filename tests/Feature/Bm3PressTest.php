@@ -227,4 +227,44 @@ class Bm3PressTest extends TestCase
             ->assertSee('Foto liputan OSIS dari editor.')
             ->assertSee('17 Desember 2026');
     }
+
+    public function test_homepage_only_shows_featured_articles_and_editor_cannot_set_featured(): void
+    {
+        $nonFeatured = Article::published()->where('is_featured', false)->firstOrFail();
+        $featured = Article::published()->where('is_featured', true)->firstOrFail();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee($featured->title)
+            ->assertDontSee($nonFeatured->title)
+            ->assertSee('Lihat Semua Berita');
+
+        // Jika tidak ada berita pilihan, tampilkan empty state sopan
+        Article::query()->update(['is_featured' => false]);
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Belum ada berita pilihan redaksi untuk ditampilkan.');
+
+        // Editor tidak boleh menandai berita sebagai Berita Pilihan
+        $editor = User::where('username', '26editor')->firstOrFail();
+        $category = Category::firstOrFail();
+
+        $this->actingAs($editor)->post(route('admin.articles.store'), [
+            'title' => 'Berita Editor Paksa Featured',
+            'category_id' => $category->id,
+            'excerpt' => 'Ringkasan berita editor.',
+            'body' => 'Isi berita editor lengkap.',
+            'status' => 'published',
+            'is_featured' => '1',
+        ])->assertRedirect(route('admin.articles.index'));
+
+        $this->assertDatabaseHas('articles', [
+            'title' => 'Berita Editor Paksa Featured',
+            'is_featured' => false,
+        ]);
+
+        $this->actingAs($editor)
+            ->patch(route('admin.articles.toggle-featured', $featured))
+            ->assertForbidden();
+    }
 }

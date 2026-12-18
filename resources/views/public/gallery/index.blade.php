@@ -41,18 +41,18 @@
                         'date' => $photo->published_at->translatedFormat('d F Y'),
                     ];
                 @endphp
-                <figure class="group border border-neutral-200 bg-white">
+                <figure class="group border border-rule bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-accent active:scale-[0.99]">
                     <button
                         type="button"
                         @click='openLightbox(@json($photoPayload))'
-                        class="block w-full text-left cursor-pointer focus:outline-none"
+                        class="block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         aria-label="Perbesar foto: {{ $photo->description }}"
                     >
                         <div class="aspect-[4/3] w-full overflow-hidden bg-paper">
                             <img
                                 src="{{ $photo->imageUrl() }}"
                                 alt="{{ $photo->description }}"
-                                class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                                class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                                 loading="lazy"
                             >
                         </div>

@@ -171,7 +171,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Jumlah Pembaca',
                     data: articleData.values,
-                    backgroundColor: '#1e3a8a',
+                    backgroundColor: '#253264',
                     borderRadius: 2,
                 }]
             },
@@ -214,11 +214,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Total Pembaca',
                     data: dailyData.values,
-                    borderColor: '#18181b',
-                    backgroundColor: 'rgba(30, 58, 138, 0.08)',
+                    borderColor: '#253264',
+                    backgroundColor: 'rgba(37, 50, 100, 0.1)',
                     borderWidth: 2,
                     pointRadius: 3,
-                    pointBackgroundColor: '#1e3a8a',
+                    pointBackgroundColor: '#253264',
                     fill: true,
                     tension: 0.25,
                 }]

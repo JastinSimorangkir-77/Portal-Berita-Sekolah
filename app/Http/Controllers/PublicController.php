@@ -19,13 +19,7 @@ class PublicController extends Controller
             ->published()
             ->featured()
             ->latest('published_at')
-            ->take(3)
-            ->get();
-
-        $latestArticles = Article::with(['author', 'category'])
-            ->published()
-            ->latest('published_at')
-            ->take(6)
+            ->take(5)
             ->get();
 
         $upcomingAgendas = Agenda::upcoming()
@@ -38,7 +32,6 @@ class PublicController extends Controller
 
         return view('public.home', compact(
             'featuredArticles',
-            'latestArticles',
             'upcomingAgendas',
             'featuredEditors',
         ));

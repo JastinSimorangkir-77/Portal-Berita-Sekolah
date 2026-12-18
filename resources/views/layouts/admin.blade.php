@@ -13,55 +13,55 @@
 </head>
 <body class="min-h-screen bg-paper text-ink" x-data="{ sidebarOpen: false }">
     <div class="min-h-screen flex">
-        <!-- Sidebar Gelap Elegan (#18181B) -->
+        <!-- Sidebar BM3 Navy (#253264) -->
         <aside
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
-            class="fixed inset-y-0 left-0 z-40 w-60 bg-[#18181b] text-neutral-300 border-r border-neutral-800 flex flex-col transition-transform duration-150 md:static shrink-0"
+            class="fixed inset-y-0 left-0 z-40 w-60 bg-[#253264] text-white/80 border-r border-[#1b254b] flex flex-col transition-transform duration-150 md:static shrink-0"
         >
-            <div class="px-5 py-4 border-b border-neutral-800 flex items-center justify-between">
+            <div class="px-5 py-4 border-b border-white/15 flex items-center justify-between">
                 <div>
                     <a href="{{ route('admin.dashboard') }}" class="font-serif text-xl font-bold text-white tracking-tight">
                         {{ $siteSettings['site_name'] ?? 'BM3 Press' }}
                     </a>
-                    <p class="text-[10px] text-neutral-400 uppercase tracking-widest mt-0.5">Ruang Redaksi</p>
+                    <p class="text-[10px] text-white/65 uppercase tracking-widest mt-0.5">Ruang Redaksi</p>
                 </div>
-                <button type="button" @click="sidebarOpen = false" class="md:hidden text-neutral-400 hover:text-white p-1 text-lg leading-none" aria-label="Tutup menu">
+                <button type="button" @click="sidebarOpen = false" class="md:hidden text-white/70 hover:text-white p-1 text-lg leading-none" aria-label="Tutup menu">
                     &times;
                 </button>
             </div>
 
             <nav aria-label="Menu CMS" class="flex-1 px-3 py-4 space-y-1 text-sm">
-                <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.dashboard') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     Dashboard
                 </a>
-                <a href="{{ route('admin.articles.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.articles.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                <a href="{{ route('admin.articles.index') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.articles.*') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     Berita
                 </a>
-                <a href="{{ route('admin.galeri.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.galeri.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                <a href="{{ route('admin.galeri.index') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.galeri.*') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                     Galeri
                 </a>
 
                 @if (auth()->user()->isAdmin())
-                    <div class="pt-4 mt-4 border-t border-neutral-800">
-                        <p class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Administrasi</p>
-                        <a href="{{ route('admin.categories.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.categories.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                    <div class="pt-4 mt-4 border-t border-white/15">
+                        <p class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/50">Administrasi</p>
+                        <a href="{{ route('admin.categories.index') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.categories.*') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                             Kategori
                         </a>
-                        <a href="{{ route('admin.agendas.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.agendas.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                        <a href="{{ route('admin.agendas.index') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.agendas.*') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                             Agenda
                         </a>
-                        <a href="{{ route('admin.editors.index') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.editors.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                        <a href="{{ route('admin.editors.index') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.editors.*') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                             Editor
                         </a>
-                        <a href="{{ route('admin.settings.edit') }}" class="block px-3 py-2 rounded-sm transition-colors {{ request()->routeIs('admin.settings.*') ? 'bg-white/10 text-white font-semibold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                        <a href="{{ route('admin.settings.edit') }}" class="block px-3 py-2 rounded-sm transition-all duration-200 {{ request()->routeIs('admin.settings.*') ? 'bg-white/15 text-white font-semibold' : 'text-white/80 hover:bg-white/10 hover:text-white' }}">
                             Pengaturan
                         </a>
                     </div>
                 @endif
             </nav>
 
-            <div class="p-4 border-t border-neutral-800 text-xs text-neutral-400">
-                <p class="font-medium text-neutral-200 truncate">{{ auth()->user()->name }}</p>
+            <div class="p-4 border-t border-white/15 text-xs text-white/70">
+                <p class="font-medium text-white truncate">{{ auth()->user()->name }}</p>
                 <p class="mt-0.5">{{ auth()->user()->isAdmin() ? 'Administrator' : 'Editor' }} &middot; @<span>{{ auth()->user()->username }}</span></p>
             </div>
         </aside>

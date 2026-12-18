@@ -5,11 +5,11 @@
 @endphp
 
 @if ($coverUrl)
-    <div class="{{ $ratio }} w-full overflow-hidden bg-paper border border-neutral-200">
+    <div class="{{ $ratio }} w-full overflow-hidden bg-paper border border-rule">
         <img
             src="{{ $coverUrl }}"
             alt="{{ $article->title }}"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
             loading="lazy"
         >
     </div>

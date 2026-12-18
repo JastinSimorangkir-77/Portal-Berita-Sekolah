@@ -291,11 +291,11 @@ Alpine.start();
             );
             const isActive = isExactHome || isSection;
 
-            link.classList.toggle('border-accent', isActive);
-            link.classList.toggle('text-accent', isActive);
+            link.classList.toggle('border-white', isActive);
+            link.classList.toggle('text-white', isActive);
             link.classList.toggle('font-semibold', isActive);
             link.classList.toggle('border-transparent', !isActive);
-            link.classList.toggle('text-ink', !isActive);
+            link.classList.toggle('text-white/80', !isActive);
         });
     }
 
@@ -312,14 +312,19 @@ Alpine.start();
             activeController.abort();
         }
         activeController = new AbortController();
-        container.classList.add('spa-loading');
+        container.classList.add('spa-leaving');
         startProgress();
 
+        const minDelay = new Promise((resolve) => setTimeout(resolve, 220));
+
         try {
-            const response = await fetch(url, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                signal: activeController.signal,
-            });
+            const [response] = await Promise.all([
+                fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: activeController.signal,
+                }),
+                minDelay,
+            ]);
 
             if (!response.ok || (response.redirected && new URL(response.url).pathname.startsWith('/admin'))) {
                 window.location.href = url;
@@ -354,7 +359,9 @@ Alpine.start();
                 window.location.href = url;
             }
         } finally {
-            container.classList.remove('spa-loading');
+            requestAnimationFrame(() => {
+                container.classList.remove('spa-leaving');
+            });
             finishProgress();
         }
     }

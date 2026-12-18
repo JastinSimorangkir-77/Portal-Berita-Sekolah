@@ -187,12 +187,12 @@
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                 @foreach ($relatedArticles as $related)
-                    <article>
-                        <a href="{{ route('articles.show', $related) }}" class="block">
+                    <article class="group bg-white border border-rule p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-accent active:scale-[0.99]">
+                        <a href="{{ route('articles.show', $related) }}" class="block overflow-hidden">
                             @include('public.partials.article-cover', ['article' => $related, 'ratio' => 'aspect-[16/9]'])
                         </a>
                         <h3 class="font-serif text-base font-bold leading-snug text-ink mt-2.5">
-                            <a href="{{ route('articles.show', $related) }}" class="hover:text-accent transition-colors">
+                            <a href="{{ route('articles.show', $related) }}" class="group-hover:text-accent transition-colors">
                                 {{ $related->title }}
                             </a>
                         </h3>
