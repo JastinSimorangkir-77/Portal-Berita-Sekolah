@@ -1,4 +1,4 @@
-# BM3 Press — Portal Berita & Agenda Sekolah
+# BM3 Press => Portal Berita & Agenda Sekolah
 
 **BM3 Press** adalah sistem pengelolaan konten (CMS) dan portal berita digital resmi untuk **SMK Bina Mandiri Multimedia**, dibangun menggunakan **Laravel PHP**, **MySQL**, **Blade Template Engine**, **Tailwind CSS v4**, **Alpine.js**, dan **JavaScript**.
 
